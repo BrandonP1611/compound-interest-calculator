@@ -1,0 +1,205 @@
+<!-- test -->
+<!--Simple compound interest calculator for class assignment -->
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Compound Interest Calculator</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+
+    <!-- Non-standard font for assignment -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      /* Basic page setup */
+      body {
+        font-family: "Roboto", Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        background: linear-gradient(135deg, #e0f0ff, #c0dbff);
+
+        color: #222;
+        display: grid;
+        min-height: 100vh;
+        place-items: center;
+      }
+
+      /* Main container using CSS Grid */
+      .container {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        background: white;
+        padding: 1.25rem;
+        border-radius: 10px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+        width: 100%;
+        max-width: 520px;
+      }
+
+      h1 {
+        font-size: 1.4rem;
+        margin: 0;
+        text-align: center;
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+      }
+
+      /* Form layout using Flexbox */
+      form {
+        display: flex;
+        flex-direction: column;
+        gap: 0.9rem;
+      }
+
+      label {
+        font-size: 0.9rem;
+        margin-bottom: 0.25rem;
+        display: block;
+      }
+
+      input,
+      select,
+      button {
+        padding: 0.5rem;
+        border: 1px solid #cfcfcf;
+        border-radius: 6px;
+        font-size: 1rem;
+        width: 100%;
+        box-sizing: border-box;
+      }
+
+      .row {
+        display: flex;
+        gap: 0.6rem;
+      }
+
+      button {
+        background: #2563eb;
+        color: white;
+        cursor: pointer;
+        transition: transform 0.14s ease, background 0.14s;
+        border: 0;
+      }
+      button:hover {
+        transform: translateY(-2px);
+        background: #1d4ed8;
+      }
+
+      /* Results box */
+      .results {
+        background: #f0f4ff;
+        padding: 0.9rem;
+        border-radius: 6px;
+        transition: transform 0.25s;
+      }
+      .results.updated {
+        transform: scale(1.02);
+      }
+
+      @media (max-width: 600px) {
+        .container {
+          padding: 1rem;
+          margin: 0.5rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>💰 Compound Interest Calculator</h1>
+
+      <form id="calc-form">
+        <div>
+          <label for="principal">Principal ($)</label>
+          <input type="number" id="principal" value="1000" />
+        </div>
+
+        <div>
+          <label for="rate">Annual Interest Rate (%)</label>
+          <input type="number" id="rate" value="5" step="0.1" />
+        </div>
+
+        <div>
+          <label for="times">Times Compounded Per Year</label>
+          <select id="times">
+            <option value="1">1 — Yearly</option>
+            <option value="4" selected>4 — Quarterly</option>
+            <option value="12">12 — Monthly</option>
+            <option value="365">365 — Daily</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="years">Total Years</label>
+          <input type="number" id="years" value="5" />
+        </div>
+
+        <div class="row">
+          <button type="button" id="calc-btn">Calculate</button>
+          <button type="reset" id="reset-btn">Reset</button>
+        </div>
+      </form>
+
+      <div class="results" id="results">
+        <em>Enter values and click Calculate.</em>
+      </div>
+    </div>
+
+    <footer style="margin-top: 1.5rem; text-align: center; font-size: 0.85rem">
+      <a
+        href="https://codesandbox.io/p/sandbox/rjk9n4zj7m"
+        target="_blank"
+        rel="noopener"
+        >Open live on CodeSandbox</a
+      >
+    </footer>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        // grab elements
+        const principal = document.getElementById("principal");
+        const rate = document.getElementById("rate");
+        const times = document.getElementById("times");
+        const years = document.getElementById("years");
+        const calcBtn = document.getElementById("calc-btn");
+        const resetBtn = document.getElementById("reset-btn");
+        const results = document.getElementById("results");
+
+        // formula: A = P * (1 + r/n)^(n*t)
+        function calculate() {
+          const P = parseFloat(principal.value);
+          const r = parseFloat(rate.value) / 100;
+          const n = parseInt(times.value, 10);
+          const t = parseFloat(years.value);
+
+          if (isNaN(P) || isNaN(r) || isNaN(n) || isNaN(t)) {
+            results.innerHTML =
+              '<span style="color:#b72121">Please fill out all fields</span>';
+            return;
+          }
+
+          const A = P * Math.pow(1 + r / n, n * t);
+          const earned = A - P;
+
+          results.innerHTML = `<div>Amount earned: $${earned.toFixed(2)}</div>
+                             <div>Total amount (A): $${A.toFixed(2)}</div>`;
+
+          // little visual nudge
+          results.classList.add("updated");
+          setTimeout(() => results.classList.remove("updated"), 300);
+        }
+
+        // attach listeners
+        calcBtn.addEventListener("click", calculate);
+
+        // clear results on reset so reviewer doesn't see stale output
+        resetBtn.addEventListener("click", function () {
+          results.innerHTML = "<em>Enter values and click Calculate.</em>";
+        });
+      });
+    </script>
+  </body>
+</html>
